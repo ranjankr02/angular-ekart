@@ -1,0 +1,47 @@
+.kiranakart-search-product {
+    margin: 20px 300px;
+    display:flex;
+    flex-wrap: wrap ;
+    padding: 0px 17vh;
+    
+}
+.kiranakart-search-product-input {
+    width: 500px;
+    height: 40px;
+    padding: 5px;
+    font-size: 16px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+}
+.btn{
+    padding: 5px 10px;
+    border: none;
+   
+   
+}
+.btn-search {
+    padding: 13px 30px;
+    height: 40px;
+    font-size: 16px;
+    background-color: #adadd8;
+   color: #fff;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+}
+.btn-search:hover {
+    background-color: #df6767;
+}
+.btn-search-disaled {
+    padding: 13px 30px;
+    font-size: 16px;
+    background-color: #888888;
+   color: #fff;
+    border: none;
+    border-radius: 4px;
+    cursor: not-allowed;
+}
+.kiranakart-search-result-for {
+    margin: 15px 520px;
+    font-size: 18px;
+}

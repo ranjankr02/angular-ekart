@@ -1,0 +1,30 @@
+<div class="kiranakart-product-list">
+    <div class="kiranakart-wishlist-sale-container">
+        <div class="kiranakart-wishlist-icon">
+            <i class="fa fa-heart" aria-hidden="true"></i>
+
+        </div>
+        <div class="kiranakart-sale-badge">
+            <span class="kiranakart-sale-text" *ngIf="product.discount">{{product.discount}}% OFF</span>
+        </div>
+    </div>
+    <div class="kiranakart-product-image-container">
+        <img class="kiranakart-product-image" [src]="product.imageURL" alt="{{product.name}}">
+    </div>
+    <div class="kiranakart-add-to-price">
+        {{product.price}} INR
+    </div>
+    <div class="kiranakart-product-name">
+        {{product.name}}
+    </div>
+    <div class="kiranakart-product-color">
+        {{product.color}}
+    </div>
+    <div class="kiranakart-product-rating">
+        Rating: {{product.rating}} ★
+    </div>
+    <div class="kiranakart-product-discounted-price">
+        <p class="kiranakart-product-discounted-price">Discounted Price:
+            {{product.price - (product.price * product.discount / 100) | number:'1.2-2'}} INR
+        </p>
+    </div>
