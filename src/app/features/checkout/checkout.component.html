@@ -1,0 +1,135 @@
+<!-- Order Success -->
+<div class="order-success" *ngIf="orderPlaced">
+  <div class="success-icon">✅</div>
+  <h2>Order Placed Successfully!</h2>
+  <p>Your order <strong>{{ orderId }}</strong> has been placed.</p>
+  <p>Estimated delivery: 3-5 business days</p>
+  <div class="success-actions">
+    <a routerLink="/orders" class="view-orders-btn">View Orders</a>
+    <button class="continue-btn" (click)="continueShopping()">Continue Shopping</button>
+  </div>
+</div>
+
+<!-- Checkout Steps -->
+<div class="checkout-page" *ngIf="!orderPlaced">
+  <!-- Step Progress -->
+  <div class="step-progress">
+    <div class="step" [class.active]="step >= 1" [class.done]="step > 1">
+      <div class="step-circle">{{ step > 1 ? '✓' : '1' }}</div>
+      <span>Delivery Address</span>
+    </div>
+    <div class="step-line"></div>
+    <div class="step" [class.active]="step >= 2" [class.done]="step > 2">
+      <div class="step-circle">{{ step > 2 ? '✓' : '2' }}</div>
+      <span>Payment</span>
+    </div>
+    <div class="step-line"></div>
+    <div class="step" [class.active]="step >= 3">
+      <div class="step-circle">3</div>
+      <span>Review</span>
+    </div>
+  </div>
+
+  <div class="checkout-layout">
+    <div class="checkout-main">
+
+      <!-- STEP 1: Address -->
+      <div class="checkout-card" *ngIf="step === 1">
+        <h3 class="card-title">Delivery Address</h3>
+        <form [formGroup]="addressForm" class="address-form">
+          <div class="form-row">
+            <div class="form-group">
+              <label>Full Name *</label>
+              <input type="text" formControlName="name" placeholder="Your full name">
+              <span class="error" *ngIf="addressForm.get('name')?.touched && addressForm.get('name')?.invalid">
+                Enter a valid name
+              </span>
+            </div>
+            <div class="form-group">
+              <label>Phone *</label>
+              <input type="tel" formControlName="phone" placeholder="10-digit mobile number">
+              <span class="error" *ngIf="addressForm.get('phone')?.touched && addressForm.get('phone')?.invalid">
+                Enter a valid 10-digit number
+              </span>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Address *</label>
+            <input type="text" formControlName="addressLine" placeholder="House/Flat no., Street, Area">
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>City *</label>
+              <input type="text" formControlName="city" placeholder="City">
+            </div>
+            <div class="form-group">
+              <label>State *</label>
+              <input type="text" formControlName="state" placeholder="State">
+            </div>
+            <div class="form-group">
+              <label>Pincode *</label>
+              <input type="text" formControlName="pincode" placeholder="6-digit pincode" maxlength="6">
+            </div>
+          </div>
+          <button class="next-btn" (click)="nextStep()" [disabled]="addressForm.invalid">
+            Deliver Here
+          </button>
+        </form>
+      </div>
+
+      <!-- STEP 2: Payment -->
+      <div class="checkout-card" *ngIf="step === 2">
+        <h3 class="card-title">Payment Options</h3>
+        <div class="payment-options">
+          <label class="payment-option" *ngFor="let method of paymentMethods"
+                 [class.selected]="selectedPayment === method.id">
+            <input type="radio" name="payment" [value]="method.id" [(ngModel)]="selectedPayment">
+            <span class="method-icon">{{ method.icon }}</span>
+            <span class="method-label">{{ method.label }}</span>
+          </label>
+        </div>
+        <button class="next-btn" (click)="nextStep()">Continue</button>
+      </div>
+
+      <!-- STEP 3: Review -->
+      <div class="checkout-card" *ngIf="step === 3">
+        <h3 class="card-title">Order Review</h3>
+        <div class="review-items">
+          <div class="review-item" *ngFor="let item of cartService.cartItems">
+            <img [src]="item.product.imageURL" [alt]="item.product.name" class="review-img">
+            <div class="review-details">
+              <div class="review-name">{{ item.product.name }}</div>
+              <div class="review-qty">Qty: {{ item.quantity }}</div>
+              <div class="review-price">₹{{ (item.product.price * (1 - item.product.discount/100)) | number:'1.0-0' }}</div>
+            </div>
+          </div>
+        </div>
+        <button class="place-order-btn" (click)="placeOrder()">
+          Place Order · ₹{{ grandTotal | number:'1.0-0' }}
+        </button>
+      </div>
+    </div>
+
+    <!-- Order Summary -->
+    <div class="order-summary">
+      <h4>ORDER SUMMARY</h4>
+      <div class="divider"></div>
+      <div class="summary-row" *ngFor="let item of cartService.cartItems">
+        <span class="item-label">{{ item.product.name }} × {{ item.quantity }}</span>
+        <span>₹{{ (item.product.price * (1 - item.product.discount/100) * item.quantity) | number:'1.0-0' }}</span>
+      </div>
+      <div class="divider"></div>
+      <div class="summary-row">
+        <span>Subtotal</span><span>₹{{ subtotal | number:'1.0-0' }}</span>
+      </div>
+      <div class="summary-row">
+        <span>Delivery</span>
+        <span [class.free]="deliveryCharge === 0">{{ deliveryCharge === 0 ? 'FREE' : '₹' + deliveryCharge }}</span>
+      </div>
+      <div class="divider"></div>
+      <div class="summary-row total">
+        <strong>Total</strong><strong>₹{{ grandTotal | number:'1.0-0' }}</strong>
+      </div>
+    </div>
+  </div>
+</div>

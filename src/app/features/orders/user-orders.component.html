@@ -1,0 +1,46 @@
+<div class="orders-page">
+  <h2 class="page-title">My Orders</h2>
+
+  <div class="empty-orders" *ngIf="orders.length === 0">
+    <div class="empty-icon">📦</div>
+    <h3>No orders yet</h3>
+    <p>When you place orders, they'll appear here.</p>
+    <a routerLink="/" class="shop-btn">Start Shopping</a>
+  </div>
+
+  <div class="orders-list" *ngIf="orders.length > 0">
+    <div class="order-card" *ngFor="let order of orders">
+      <div class="order-header">
+        <div class="order-id-group">
+          <span class="order-label">Order ID</span>
+          <span class="order-id">{{ order.id }}</span>
+        </div>
+        <div class="order-meta">
+          <span class="order-date">{{ order.createdAt | date:'dd MMM yyyy' }}</span>
+          <span class="order-total">₹{{ order.totalAmount | number:'1.0-0' }}</span>
+          <span class="order-status" [style.color]="statusColor(order.status)">
+            ● {{ order.status | titlecase }}
+          </span>
+        </div>
+      </div>
+      <div class="order-items">
+        <div class="order-item" *ngFor="let item of order.items">
+          <img [src]="item.product.imageURL" [alt]="item.product.name" class="item-img">
+          <div class="item-info">
+            <div class="item-name">{{ item.product.name }}</div>
+            <div class="item-brand">{{ item.product.brand }}</div>
+            <div class="item-qty">Qty: {{ item.quantity }}</div>
+          </div>
+          <div class="item-price">₹{{ (item.product.price * (1 - item.product.discount/100)) | number:'1.0-0' }}</div>
+        </div>
+      </div>
+      <div class="order-footer">
+        <span class="payment-method">Paid via {{ order.paymentMethod }}</span>
+        <div class="order-actions">
+          <button class="action-btn">Track Order</button>
+          <button class="action-btn secondary">Return / Exchange</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

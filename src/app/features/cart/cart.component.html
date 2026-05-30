@@ -1,0 +1,75 @@
+<div class="cart-page">
+  <div class="cart-header">
+    <h2>My Cart <span class="cart-count">({{ items.length }} items)</span></h2>
+  </div>
+
+  <!-- Empty Cart -->
+  <div class="empty-cart" *ngIf="items.length === 0">
+    <div class="empty-icon">🛒</div>
+    <h3>Your cart is empty!</h3>
+    <p>Add items to it now.</p>
+    <a routerLink="/" class="shop-now-btn">Shop Now</a>
+  </div>
+
+  <!-- Cart Layout -->
+  <div class="cart-layout" *ngIf="items.length > 0">
+
+    <!-- Cart Items -->
+    <div class="cart-items-section">
+      <div class="cart-item" *ngFor="let item of items">
+        <div class="item-image-wrap" [routerLink]="['/product', item.product.id]">
+          <img [src]="item.product.imageURL" [alt]="item.product.name" class="item-image">
+        </div>
+        <div class="item-details">
+          <a [routerLink]="['/product', item.product.id]" class="item-name">{{ item.product.name }}</a>
+          <div class="item-brand">{{ item.product.brand }}</div>
+          <div class="item-color">Color: {{ item.product.color }}</div>
+          <div class="item-in-stock" *ngIf="item.product.inStock">In Stock</div>
+          <div class="item-out-stock" *ngIf="!item.product.inStock">Out of Stock</div>
+          <div class="item-price-row">
+            <span class="item-price">₹{{ (item.product.price * (1 - item.product.discount/100)) | number:'1.0-0' }}</span>
+            <span class="item-original" *ngIf="item.product.discount > 0">₹{{ item.product.price | number:'1.0-0' }}</span>
+            <span class="item-discount" *ngIf="item.product.discount > 0">{{ item.product.discount }}% off</span>
+          </div>
+          <div class="item-actions">
+            <div class="quantity-control">
+              <button class="qty-btn" (click)="decrement(item)" [disabled]="item.quantity <= 1">−</button>
+              <span class="qty-num">{{ item.quantity }}</span>
+              <button class="qty-btn" (click)="increment(item)" [disabled]="item.quantity >= 10">+</button>
+            </div>
+            <button class="remove-btn" (click)="remove(item.product.id)">Remove</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Price Summary -->
+    <div class="price-summary">
+      <h3 class="summary-title">PRICE DETAILS</h3>
+      <div class="divider"></div>
+      <div class="summary-row">
+        <span>Price ({{ items.length }} items)</span>
+        <span>₹{{ subtotal + totalDiscount | number:'1.0-0' }}</span>
+      </div>
+      <div class="summary-row discount-row">
+        <span>Discount</span>
+        <span class="discount-amt">− ₹{{ totalDiscount | number:'1.0-0' }}</span>
+      </div>
+      <div class="summary-row">
+        <span>Delivery Charges</span>
+        <span [class.free-delivery]="deliveryCharge === 0">
+          {{ deliveryCharge === 0 ? 'FREE' : '₹' + deliveryCharge }}
+        </span>
+      </div>
+      <div class="divider"></div>
+      <div class="summary-row total-row">
+        <strong>Total Amount</strong>
+        <strong>₹{{ grandTotal | number:'1.0-0' }}</strong>
+      </div>
+      <div class="savings-banner" *ngIf="totalDiscount > 0">
+        You will save ₹{{ totalDiscount | number:'1.0-0' }} on this order
+      </div>
+      <button class="place-order-btn" (click)="checkout()">Place Order</button>
+    </div>
+  </div>
+</div>

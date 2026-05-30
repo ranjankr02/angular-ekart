@@ -1,8 +1,66 @@
-.kiranakart-product-container {
-    
-    margin: 20px auto;
-    display:flex;
-    flex-wrap: wrap ;
-    padding: 0px 17vh;
-}
+.product-list-page { max-width: 1200px; margin: 0 auto; padding: 16px; }
 
+.page-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  background: #fff;
+  padding: 12px 16px;
+  border-radius: 8px;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+  margin-bottom: 16px;
+}
+.page-title { font-size: 1.1rem; font-weight: 600; color: #212121; margin: 0; }
+.result-count { font-size: 0.9rem; color: #888; font-weight: 400; }
+.sort-bar { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.sort-label { font-size: 0.85rem; color: #666; }
+.sort-btn {
+  padding: 5px 12px;
+  background: none;
+  border: 1px solid #ddd;
+  border-radius: 20px;
+  font-size: 0.82rem;
+  cursor: pointer;
+  color: #555;
+  transition: all 0.2s;
+}
+.sort-btn:hover { border-color: #ff6f61; color: #ff6f61; }
+.sort-btn.active { background: #ff6f61; color: white; border-color: #ff6f61; }
+
+.list-layout { display: flex; gap: 16px; align-items: flex-start; }
+
+.filter-sidebar {
+  width: 220px;
+  flex-shrink: 0;
+  background: #fff;
+  border-radius: 8px;
+  padding: 16px;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+  position: sticky;
+  top: 80px;
+}
+.filter-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+  padding-bottom: 8px;
+  border-bottom: 2px solid #f0f0f0;
+}
+.filter-header h3 { font-size: 1rem; font-weight: 700; color: #212121; margin: 0; }
+.clear-btn { background: none; border: none; color: #ff6f61; font-size: 0.82rem; font-weight: 600; cursor: pointer; padding: 0; }
+.filter-group { border-bottom: 1px solid #f5f5f5; padding: 12px 0; }
+.filter-group:last-child { border-bottom: none; }
+.filter-group h4 { font-size: 0.8rem; font-weight: 700; color: #212121; margin: 0 0 8px; text-transform: uppercase; letter-spacing: 0.5px; }
+.filter-item { display: flex; align-items: center; gap: 8px; font-size: 0.85rem; color: #555; cursor: pointer; padding: 3px 0; transition: color 0.2s; }
+.filter-item:hover { color: #ff6f61; }
+.filter-item input[type="checkbox"] { accent-color: #ff6f61; cursor: pointer; }
+
+.products-area { flex: 1; min-width: 0; }
+.products-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 14px; }
+.no-results { text-align: center; padding: 60px 20px; background: #fff; border-radius: 8px; }
+.no-results-icon { font-size: 3rem; margin-bottom: 12px; }
+.no-results p { color: #888; margin-bottom: 16px; }
+.clear-btn-large { padding: 10px 24px; background: #ff6f61; color: white; border: none; border-radius: 4px; font-size: 0.9rem; font-weight: 600; cursor: pointer; }

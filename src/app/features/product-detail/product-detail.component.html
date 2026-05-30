@@ -1,0 +1,127 @@
+<div class="detail-page" *ngIf="product">
+
+  <!-- Breadcrumb -->
+  <div class="breadcrumb">
+    <a routerLink="/">Home</a>
+    <span> &rsaquo; </span>
+    <a [routerLink]="['/products/category', product.category]">{{ product.category }}</a>
+    <span> &rsaquo; </span>
+    <span class="breadcrumb-current">{{ product.name }}</span>
+  </div>
+
+  <!-- Main Layout -->
+  <div class="detail-main">
+
+    <!-- Left: Image Gallery -->
+    <div class="image-section">
+      <div class="image-thumbnails" *ngIf="product.images && product.images.length > 1">
+        <img *ngFor="let img of product.images" [src]="img" [alt]="product.name"
+             class="thumb" [class.active]="img === selectedImage" (click)="selectImage(img)">
+      </div>
+      <div class="main-image-wrap">
+        <img [src]="selectedImage" [alt]="product.name" class="main-image">
+        <span class="out-of-stock-overlay" *ngIf="!product.inStock">Out of Stock</span>
+      </div>
+      <div class="action-buttons">
+        <button class="btn-add-cart" (click)="addToCart()" [disabled]="!product.inStock">
+          🛒 Add to Cart
+        </button>
+        <button class="btn-buy-now" (click)="buyNow()" [disabled]="!product.inStock">
+          ⚡ Buy Now
+        </button>
+      </div>
+    </div>
+
+    <!-- Right: Product Info -->
+    <div class="info-section">
+      <div class="product-brand">{{ product.brand }}</div>
+      <h1 class="product-title">{{ product.name }}</h1>
+
+      <div class="rating-row">
+        <span class="rating-chip">{{ product.rating }} ★</span>
+        <span class="review-count">{{ product.ratingCount | number }} ratings</span>
+      </div>
+
+      <div class="divider"></div>
+
+      <!-- Pricing -->
+      <div class="price-section">
+        <span class="price-tag">₹{{ discountedPrice | number:'1.0-0' }}</span>
+        <span class="original-price" *ngIf="product.discount > 0">
+          ₹{{ product.price | number:'1.0-0' }}
+        </span>
+        <span class="discount-tag" *ngIf="product.discount > 0">
+          {{ product.discount }}% off
+        </span>
+      </div>
+      <div class="savings-info" *ngIf="product.discount > 0">
+        You save ₹{{ savings | number:'1.0-0' }} on this order
+      </div>
+
+      <!-- Offers -->
+      <div class="offers-section">
+        <h4>Available Offers</h4>
+        <div class="offer-item">
+          <span class="offer-icon">💳</span>
+          <span><strong>Bank Offer:</strong> 10% off on SBI Credit Cards. T&C</span>
+        </div>
+        <div class="offer-item">
+          <span class="offer-icon">🎁</span>
+          <span><strong>Special Price:</strong> Get extra ₹{{ product.discount * 100 }} off (price inclusive of cashback)</span>
+        </div>
+        <div class="offer-item">
+          <span class="offer-icon">🔄</span>
+          <span><strong>No Cost EMI:</strong> ₹{{ (discountedPrice / 6) | number:'1.0-0' }}/month. Standard EMI also available</span>
+        </div>
+      </div>
+
+      <!-- Delivery Check -->
+      <div class="delivery-section">
+        <h4>Delivery</h4>
+        <div class="pincode-row">
+          <input type="text" class="pincode-input" placeholder="Enter delivery pincode"
+                 [(ngModel)]="pincode" maxlength="6" (keyup.enter)="checkDelivery()">
+          <button class="pincode-check-btn" (click)="checkDelivery()">Check</button>
+        </div>
+        <p class="delivery-msg" *ngIf="deliveryMsg">{{ deliveryMsg }}</p>
+        <p class="delivery-note">Free delivery on orders above ₹500</p>
+      </div>
+
+      <!-- Tabs -->
+      <div class="tabs">
+        <button class="tab-btn" [class.active]="activeTab === 'highlights'" (click)="activeTab = 'highlights'">Highlights</button>
+        <button class="tab-btn" [class.active]="activeTab === 'specs'" (click)="activeTab = 'specs'">Specifications</button>
+      </div>
+
+      <!-- Highlights Tab -->
+      <div class="tab-content" *ngIf="activeTab === 'highlights'">
+        <ul class="highlights-list" *ngIf="product.highlights">
+          <li *ngFor="let h of product.highlights">{{ h }}</li>
+        </ul>
+        <p *ngIf="!product.highlights">{{ product.description }}</p>
+      </div>
+
+      <!-- Specs Tab -->
+      <div class="tab-content" *ngIf="activeTab === 'specs'">
+        <table class="specs-table" *ngIf="product.specifications">
+          <tr *ngFor="let spec of product.specifications; let even = even" [class.even]="even">
+            <td class="spec-key">{{ spec.key }}</td>
+            <td class="spec-val">{{ spec.value }}</td>
+          </tr>
+        </table>
+      </div>
+
+      <!-- Wishlist -->
+      <div class="wishlist-row">
+        <button class="wishlist-btn" (click)="toggleWishlist()">
+          {{ isWishlisted() ? '❤️ Wishlisted' : '🤍 Add to Wishlist' }}
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="loading-state" *ngIf="!product">
+  <div class="spinner"></div>
+  <p>Loading product...</p>
+</div>

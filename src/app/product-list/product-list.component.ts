@@ -1,161 +1,162 @@
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
+import { ActivatedRoute } from '@angular/router';
+import { Product } from '../core/models/product.model';
+import { ProductService } from '../core/services/product.service';
 
 @Component({
   selector: 'product-list',
   templateUrl: './product-list.component.html',
   styleUrls: ['./product-list.component.css']
 })
-export class ProductListComponent {
-  addToCart: number = 10;
-  name = 'iPhone 14 Pro Max';
-  products = [
-    {
-      id: 1,
-      name: 'iPhone 14 Pro Max',
-      price: 70000,
-      rating: 4.5,
-      color: 'Black',
-      discount: 8.5,
-      inStock: false,
-      imageURL: 'https://m.media-amazon.com/images/I/61Brhn4WBIL._SX679_.jpg'
-    },
-    {
-      id: 2,
-      name: 'Samsung Galaxy S23 Ultra',
-      price: 65000,
-      rating: 4.3,
-      color: 'Green',
-      discount: 10,
-      inStock: true,
-      imageURL: "https://m.media-amazon.com/images/I/61Q42RN9+9L._SX679_.jpg"
-    },
-    {
-      id: 3,
-      name: 'OnePlus 11',
-      price: 50000,
-      rating: 4.2,
-      color: 'Black',
-      discount: 15,
-      inStock: true,
-      imageURL: 'https://m.media-amazon.com/images/I/414+xRBltFL._SY300_SX300_QL70_FMwebp_.jpg'
-    },
-    {
-      id: 4,
-      name: 'Google Pixel 7 Pro',
-      price: 60000,
-      rating: 4.4,
-      color: 'White',
-      discount: 12,
-      inStock: false,
-      imageURL: 'https://m.media-amazon.com/images/I/51OFxuD1GgL._AC_UL320_.jpg'
-    },
-    {
-      id: 5,
-      name: 'Sony Xperia 1 IV',
-      price: 75000,
-      rating: 4.1,
-      color: 'Purple',
-      discount: 9,
-      inStock: true,
-      imageURL: '/assets/images/sony.png'
-    },
-    {
-      id: 6,
-      name: 'OnePlus Nord CE5',
-      price: 50000,
-      rating: 4.2,
-      color: 'Black',
-      discount: 15,
-      inStock: true,
-      imageURL: 'https://m.media-amazon.com/images/I/616ZzloUDIL._AC_UL320_.jpg'
-    },
-    {
-      id: 7,
-      name: 'Google Pixel 6a',
-      price: 40000,
-      rating: 4.0,
-      color: 'White',
-      discount: 18,
-      inStock: true,
-      imageURL: '/assets/images/pixel.png'
-    },
-    {
-      id: 8,
-      name: 'Sony Xperia 5 III',
-      price: 55000,
-      rating: 4.3,
-      color: 'Purple',
-      discount: 11,
-      inStock: false,
-      imageURL: '/assets/images/sony.png'
-    },
-    {
-      id: 9,
-      name: 'Samsung Galaxy A53',
-      price: 30000,
-      rating: 4.1,
-      color: 'Green',
-      discount: 20,
-      inStock: true,
-      imageURL: 'https://m.media-amazon.com/images/I/71Swqqe7XAL._AC_UL320_.jpg'
-    },
-    {
-      id: 10,
-      name: 'iPhone SE (2022)',
-      price: 35000,
-      rating: 4.2,
-      color: 'Black',
-      discount: 17,
-      inStock: true,
-      imageURL: 'https://m.media-amazon.com/images/I/41SNWp8kYDL._AC_UL320_.jpg'
-    },
-    {
-      id: 11,
-      name: 'Motorola Edge 20',
-      price: 28000,
-      rating: 4.0,
-      color: 'Blue',
-      discount: 22,
-      inStock: false,
-      imageURL: 'https://m.media-amazon.com/images/I/61+H1b8lfLL._AC_UL320_.jpg'
-    },
-    {
-      id: 12,
-      name: 'Nokia X20',
-      price: 25000,
-      rating: 3.9,
-      color: 'Gray',
-      discount: 0,
-      inStock: true,
-      imageURL: 'https://m.media-amazon.com/images/I/51u1b1jvGDL._AC_UL320_.jpg'
-    },
-    {
-      id: 13,
-      name: 'Asus ROG Phone 5',
-      price: 60000,
-      rating: 4.4,
-      color: 'Black',
-      discount: 10,
-      inStock: true,
-      imageURL: 'https://m.media-amazon.com/images/I/81bc8mA3nKL._AC_UL320_.jpg'
+export class ProductListComponent implements OnInit {
+  allProducts: Product[] = [];
+  filteredProducts: Product[] = [];
+  categoryTitle = 'All Products';
+  currentSort = 'popularity';
+
+  priceFilters: string[] = [];
+  ratingFilters: string[] = [];
+  discountFilters: string[] = [];
+  selectedBrands: string[] = [];
+  onlyInStock = false;
+
+  sortOptions = [
+    { label: 'Popularity', value: 'popularity' },
+    { label: 'Price: Low to High', value: 'price_asc' },
+    { label: 'Price: High to Low', value: 'price_desc' },
+    { label: 'Rating', value: 'rating' },
+    { label: 'Discount', value: 'discount' },
+  ];
+
+  constructor(private productService: ProductService, private route: ActivatedRoute) {}
+
+  ngOnInit(): void {
+    this.route.params.subscribe(params => {
+      const category = params['category'];
+      if (category) {
+        this.categoryTitle = category;
+        this.productService.getProductsByCategory(category).subscribe(p => {
+          this.allProducts = p;
+          this.applyFilters();
+        });
+      } else {
+        this.route.queryParams.subscribe(qp => {
+          const search = qp['search'];
+          if (search) {
+            this.categoryTitle = `Results for "${search}"`;
+            this.productService.searchProducts(search).subscribe(p => {
+              this.allProducts = p;
+              this.applyFilters();
+            });
+          } else {
+            this.categoryTitle = 'All Products';
+            this.productService.getProducts().subscribe(p => {
+              this.allProducts = p;
+              this.applyFilters();
+            });
+          }
+        });
+      }
+    });
+  }
+
+  get availableBrands(): string[] {
+    return [...new Set(this.allProducts.map(p => p.brand))].sort();
+  }
+
+  toggleFilter(type: 'price' | 'rating' | 'discount', value: string): void {
+    const arr = type === 'price' ? this.priceFilters : type === 'rating' ? this.ratingFilters : this.discountFilters;
+    const idx = arr.indexOf(value);
+    if (idx > -1) arr.splice(idx, 1); else arr.push(value);
+    this.applyFilters();
+  }
+
+  toggleBrand(brand: string): void {
+    const idx = this.selectedBrands.indexOf(brand);
+    if (idx > -1) this.selectedBrands.splice(idx, 1); else this.selectedBrands.push(brand);
+    this.applyFilters();
+  }
+
+  applyFilters(): void {
+    let result = [...this.allProducts];
+
+    if (this.onlyInStock) result = result.filter(p => p.inStock);
+
+    if (this.priceFilters.length > 0) {
+      result = result.filter(p => {
+        const dp = p.price * (1 - p.discount / 100);
+        return this.priceFilters.some(f => {
+          if (f === 'under10k') return dp < 10000;
+          if (f === '10k-30k') return dp >= 10000 && dp < 30000;
+          if (f === '30k-60k') return dp >= 30000 && dp < 60000;
+          if (f === 'above60k') return dp >= 60000;
+          return false;
+        });
+      });
     }
-  ]
 
+    if (this.ratingFilters.length > 0) {
+      result = result.filter(p =>
+        this.ratingFilters.some(f => {
+          if (f === '4plus') return p.rating >= 4;
+          if (f === '3plus') return p.rating >= 3;
+          return false;
+        })
+      );
+    }
 
+    if (this.discountFilters.length > 0) {
+      result = result.filter(p =>
+        this.discountFilters.some(f => {
+          if (f === '10plus') return p.discount >= 10;
+          if (f === '20plus') return p.discount >= 20;
+          if (f === '30plus') return p.discount >= 30;
+          return false;
+        })
+      );
+    }
 
-  onInputChange(event: any) {
-    console.log(event);
-    this.name = event.target.value;
+    if (this.selectedBrands.length > 0) {
+      result = result.filter(p => this.selectedBrands.includes(p.brand));
+    }
+
+    this.filteredProducts = this.sortProducts(result);
   }
 
-  addToCartDecrement() {
-    if (this.addToCart > 0)
-      this.addToCart--;
+  sortBy(value: string): void {
+    this.currentSort = value;
+    this.filteredProducts = this.sortProducts([...this.filteredProducts]);
   }
 
-  addToCartIncrement() {
-    if (this.addToCart < 10)
-      this.addToCart++;
+  private sortProducts(products: Product[]): Product[] {
+    switch (this.currentSort) {
+      case 'price_asc': return products.sort((a, b) => (a.price * (1 - a.discount / 100)) - (b.price * (1 - b.discount / 100)));
+      case 'price_desc': return products.sort((a, b) => (b.price * (1 - b.discount / 100)) - (a.price * (1 - a.discount / 100)));
+      case 'rating': return products.sort((a, b) => b.rating - a.rating);
+      case 'discount': return products.sort((a, b) => b.discount - a.discount);
+      default: return products.sort((a, b) => b.ratingCount - a.ratingCount);
+    }
   }
 
+  hasBrand(brand: string): boolean { return this.selectedBrands.includes(brand); }
+  hasFilter(type: string, value: string): boolean {
+    if (type === 'price') return this.priceFilters.includes(value);
+    if (type === 'rating') return this.ratingFilters.includes(value);
+    if (type === 'discount') return this.discountFilters.includes(value);
+    return false;
+  }
+
+  clearFilters(): void {
+    this.priceFilters = [];
+    this.ratingFilters = [];
+    this.discountFilters = [];
+    this.selectedBrands = [];
+    this.onlyInStock = false;
+    this.applyFilters();
+  }
+
+  get hasActiveFilters(): boolean {
+    return this.priceFilters.length > 0 || this.ratingFilters.length > 0 ||
+           this.discountFilters.length > 0 || this.selectedBrands.length > 0 || this.onlyInStock;
+  }
 }

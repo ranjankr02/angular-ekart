@@ -1,31 +1,65 @@
-<div class=" ekart-header">
-    <div class="top-header-bar">
-        <a href="#" class="logo">kiranaKart</a>
-        <div class="tagline">Your one-stop online shop!</div>
-        <!--Top menu-->
-        <top-menu></top-menu>
-    </div>
-    <div class=" nav-header-bar">
-        <nav-menu></nav-menu>
-        <div class="search-bar">
-            <input type="text" placeholder="Search...">
-            <button class="'ekart-search-btn">
-                <i class="fa fa-search" aria-hidden="true"></i>
-            </button>
-        </div>
-        <div class="location">
-            <label for="location-select"><i class="fa fa-map-marker" aria-hidden="true"></i> Deliver to:</label>
-            <select id="location-select">
-                <option value="us">United States</option>
-                <option value="uk">United Kingdom</option>
-                <option value="ca">Canada</option>
-            </select>
-        </div>
-        <div class="cart">
-            <a href="#">
-                <i class="fa fa-shopping-cart" aria-hidden="true"></i> (0)</a>
+<div class="ekart-header">
 
-        </div>
+  <!-- Navigation row -->
+  <div class="header-nav-row">
+    <nav-menu></nav-menu>
+  </div>
 
+  <!-- Main row: logo + search + actions -->
+  <div class="header-main-row">
+    <!-- Logo -->
+    <a routerLink="/" class="logo">
+      <span class="logo-kirana">Kirana</span><span class="logo-kart">Kart</span>
+      <span class="logo-tagline">Your one-stop shop!</span>
+    </a>
+
+    <!-- Search Bar -->
+    <div class="header-search">
+      <input
+        type="text"
+        [(ngModel)]="searchQuery"
+        placeholder="Search for products, brands and more"
+        class="search-input"
+        (keyup.enter)="onSearch()"
+      >
+      <button class="search-btn" (click)="onSearch()">
+        <i class="fa fa-search"></i>
+      </button>
     </div>
+
+    <!-- Actions -->
+    <div class="header-actions">
+      <ng-container *ngIf="!authService.isLoggedIn">
+        <a routerLink="/login" class="action-btn login-btn">Login</a>
+        <a routerLink="/register" class="action-btn register-btn">Sign Up</a>
+      </ng-container>
+      <ng-container *ngIf="authService.isLoggedIn">
+        <div class="user-menu">
+          <button class="user-name-btn">
+            <i class="fa fa-user"></i> {{ authService.currentUser?.name?.split(' ')[0] }}
+          </button>
+          <div class="user-dropdown">
+            <a routerLink="/orders"><i class="fa fa-shopping-bag"></i> Orders</a>
+            <a routerLink="/wishlist"><i class="fa fa-heart"></i> Wishlist</a>
+            <button (click)="logout()"><i class="fa fa-sign-out"></i> Logout</button>
+          </div>
+        </div>
+      </ng-container>
+
+      <a routerLink="/wishlist" class="action-icon-btn" title="Wishlist">
+        <i class="fa fa-heart"></i>
+        <span class="icon-badge" *ngIf="(wishlistCount$ | async) as count">
+          {{ count > 0 ? count : '' }}
+        </span>
+      </a>
+
+      <a routerLink="/cart" class="action-icon-btn cart-icon-btn" title="Cart">
+        <i class="fa fa-shopping-cart"></i>
+        <span class="icon-badge cart-badge" *ngIf="(cartCount$ | async) as count">
+          {{ count }}
+        </span>
+      </a>
+    </div>
+  </div>
+
 </div>

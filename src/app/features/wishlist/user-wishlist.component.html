@@ -1,0 +1,34 @@
+<div class="wishlist-page">
+  <h2 class="page-title">My Wishlist <span class="count">({{ items.length }})</span></h2>
+
+  <div class="empty-wishlist" *ngIf="items.length === 0">
+    <div class="empty-icon">🤍</div>
+    <h3>Your wishlist is empty</h3>
+    <p>Save items you love to your wishlist and shop them anytime.</p>
+    <a routerLink="/" class="shop-btn">Discover Products</a>
+  </div>
+
+  <div class="wishlist-grid" *ngIf="items.length > 0">
+    <div class="wishlist-card" *ngFor="let product of items" [routerLink]="['/product', product.id]">
+      <button class="remove-btn" (click)="remove(product); $event.stopPropagation()">✕</button>
+      <div class="card-discount" *ngIf="product.discount > 0">{{ product.discount }}% off</div>
+      <div class="card-img-wrap">
+        <img [src]="product.imageURL" [alt]="product.name" class="card-img">
+      </div>
+      <div class="card-info">
+        <div class="card-brand">{{ product.brand }}</div>
+        <div class="card-name">{{ product.name }}</div>
+        <div class="card-pricing">
+          <span class="discounted-price">₹{{ discountedPrice(product) | number:'1.0-0' }}</span>
+          <span class="original-price" *ngIf="product.discount > 0">₹{{ product.price | number:'1.0-0' }}</span>
+        </div>
+        <div class="stock-status" [class.out-of-stock]="!product.inStock">
+          {{ product.inStock ? '✅ In Stock' : '❌ Out of Stock' }}
+        </div>
+        <button class="cart-btn" (click)="addToCart(product); $event.stopPropagation()" [disabled]="!product.inStock">
+          Move to Cart
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,178 @@
+<div class="home-page">
+
+  <!-- ===== HERO BANNER CAROUSEL ===== -->
+  <section class="hero-carousel">
+    <div class="carousel-track" [style.transform]="'translateX(-' + (currentBanner * 100) + '%)'">
+      <div class="carousel-slide" *ngFor="let banner of banners"
+           [style.background]="banner.bg">
+        <div class="banner-content" [style.color]="banner.textColor">
+          <h1 class="banner-title">{{ banner.title }}</h1>
+          <p class="banner-subtitle">{{ banner.subtitle }}</p>
+          <button class="banner-cta" (click)="navigateTo(banner.link)">{{ banner.cta }}</button>
+        </div>
+        <div class="banner-art">
+          <div class="banner-circle"></div>
+        </div>
+      </div>
+    </div>
+    <div class="carousel-dots">
+      <span class="dot" *ngFor="let b of banners; let i = index"
+            [class.active]="i === currentBanner" (click)="setBanner(i)"></span>
+    </div>
+    <button class="carousel-btn prev" (click)="setBanner((currentBanner - 1 + banners.length) % banners.length)">&#8249;</button>
+    <button class="carousel-btn next" (click)="setBanner((currentBanner + 1) % banners.length)">&#8250;</button>
+  </section>
+
+  <!-- ===== CATEGORIES GRID ===== -->
+  <section class="categories-section">
+    <div class="section-header">
+      <h2 class="section-title">Shop by Category</h2>
+    </div>
+    <div class="categories-grid">
+      <a class="category-tile" *ngFor="let cat of categories"
+         [routerLink]="['/products/category', cat.name]">
+        <div class="cat-icon">{{ cat.icon }}</div>
+        <div class="cat-name">{{ cat.name }}</div>
+      </a>
+    </div>
+  </section>
+
+  <!-- ===== DEAL OF THE DAY ===== -->
+  <section class="deal-section">
+    <div class="deal-header">
+      <div class="deal-title-group">
+        <h2 class="deal-title">Deal of the Day</h2>
+        <span class="deal-badge">Limited time</span>
+      </div>
+      <div class="countdown-timer">
+        <span class="timer-label">Ends in</span>
+        <div class="timer-blocks">
+          <div class="timer-block">
+            <span class="timer-num">{{ pad(timeLeft.hours) }}</span>
+            <span class="timer-unit">hrs</span>
+          </div>
+          <span class="timer-colon">:</span>
+          <div class="timer-block">
+            <span class="timer-num">{{ pad(timeLeft.minutes) }}</span>
+            <span class="timer-unit">min</span>
+          </div>
+          <span class="timer-colon">:</span>
+          <div class="timer-block">
+            <span class="timer-num">{{ pad(timeLeft.seconds) }}</span>
+            <span class="timer-unit">sec</span>
+          </div>
+        </div>
+      </div>
+      <a routerLink="/products" class="view-all-link">View All <span>&#8594;</span></a>
+    </div>
+    <div class="deal-products-row">
+      <div class="deal-card" *ngFor="let product of dealProducts"
+           [routerLink]="['/product', product.id]">
+        <div class="deal-discount-badge">{{ product.discount }}% OFF</div>
+        <button class="wishlist-heart" (click)="toggleWishlist(product, $event)"
+                [class.active]="isWishlisted(product.id)">
+          {{ isWishlisted(product.id) ? '❤️' : '🤍' }}
+        </button>
+        <div class="deal-image-wrap">
+          <img [src]="product.imageURL" [alt]="product.name" class="deal-product-img">
+        </div>
+        <div class="deal-product-info">
+          <div class="deal-product-name">{{ product.name }}</div>
+          <div class="deal-pricing">
+            <span class="deal-price">₹{{ discountedPrice(product) | number:'1.0-0' }}</span>
+            <span class="deal-original">₹{{ product.price | number:'1.0-0' }}</span>
+          </div>
+          <div class="deal-rating">{{ product.rating }} ★ <span class="rating-count">({{ product.ratingCount | number }})</span></div>
+          <button class="add-cart-btn" (click)="addToCart(product, $event)">Add to Cart</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== FEATURED / TOP PICKS ===== -->
+  <section class="featured-section">
+    <div class="section-header">
+      <h2 class="section-title">Top Picks for You</h2>
+      <a routerLink="/products" class="view-all-link">View All <span>&#8594;</span></a>
+    </div>
+    <div class="featured-grid">
+      <div class="product-card" *ngFor="let product of featuredProducts"
+           [routerLink]="['/product', product.id]">
+        <div class="card-discount" *ngIf="product.discount > 0">{{ product.discount }}% off</div>
+        <button class="wishlist-heart" (click)="toggleWishlist(product, $event)"
+                [class.active]="isWishlisted(product.id)">
+          {{ isWishlisted(product.id) ? '❤️' : '🤍' }}
+        </button>
+        <div class="card-image-wrap">
+          <img [src]="product.imageURL" [alt]="product.name" class="card-product-img">
+        </div>
+        <div class="card-info">
+          <div class="card-brand">{{ product.brand }}</div>
+          <div class="card-name">{{ product.name }}</div>
+          <div class="card-rating">
+            <span class="rating-pill">{{ product.rating }} ★</span>
+            <span class="rating-count">({{ product.ratingCount | number }})</span>
+          </div>
+          <div class="card-pricing">
+            <span class="card-price">₹{{ discountedPrice(product) | number:'1.0-0' }}</span>
+            <span class="card-original" *ngIf="product.discount > 0">₹{{ product.price | number:'1.0-0' }}</span>
+          </div>
+          <button class="card-cart-btn" (click)="addToCart(product, $event)" [disabled]="!product.inStock">
+            {{ product.inStock ? 'Add to Cart' : 'Out of Stock' }}
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== TOP MOBILES ===== -->
+  <section class="mobiles-section">
+    <div class="section-header">
+      <h2 class="section-title">Top Mobiles</h2>
+      <a routerLink="/products/category/Mobiles" class="view-all-link">View All <span>&#8594;</span></a>
+    </div>
+    <div class="mobiles-row">
+      <div class="mobile-card" *ngFor="let product of mobileProducts"
+           [routerLink]="['/product', product.id]">
+        <div class="mobile-image-wrap">
+          <img [src]="product.imageURL" [alt]="product.name">
+        </div>
+        <div class="mobile-name">{{ product.name }}</div>
+        <div class="mobile-price">₹{{ discountedPrice(product) | number:'1.0-0' }}</div>
+        <div class="mobile-discount" *ngIf="product.discount > 0">{{ product.discount }}% off</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== PROMO STRIP ===== -->
+  <section class="promo-strip">
+    <div class="promo-item">
+      <span class="promo-icon">🚚</span>
+      <div>
+        <div class="promo-label">Free Delivery</div>
+        <div class="promo-sub">On orders above ₹500</div>
+      </div>
+    </div>
+    <div class="promo-item">
+      <span class="promo-icon">↩️</span>
+      <div>
+        <div class="promo-label">Easy Returns</div>
+        <div class="promo-sub">10-day hassle-free returns</div>
+      </div>
+    </div>
+    <div class="promo-item">
+      <span class="promo-icon">🔒</span>
+      <div>
+        <div class="promo-label">Secure Payments</div>
+        <div class="promo-sub">100% secure transactions</div>
+      </div>
+    </div>
+    <div class="promo-item">
+      <span class="promo-icon">🏆</span>
+      <div>
+        <div class="promo-label">Genuine Products</div>
+        <div class="promo-sub">Verified seller network</div>
+      </div>
+    </div>
+  </section>
+</div>

@@ -1,30 +1,28 @@
-<div class="kiranakart-product-list">
-    <div class="kiranakart-wishlist-sale-container">
-        <div class="kiranakart-wishlist-icon">
-            <i class="fa fa-heart" aria-hidden="true"></i>
-
-        </div>
-        <div class="kiranakart-sale-badge">
-            <span class="kiranakart-sale-text" *ngIf="product.discount">{{product.discount}}% OFF</span>
-        </div>
+<div class="product-card" (click)="goToDetail()">
+  <div class="card-discount" *ngIf="product.discount > 0">{{ product.discount }}% off</div>
+  <button class="wishlist-btn" (click)="toggleWishlist($event)" [class.active]="isWishlisted()">
+    {{ isWishlisted() ? '❤️' : '🤍' }}
+  </button>
+  <div class="card-img-wrap">
+    <img [src]="product.imageURL" [alt]="product.name" class="card-img">
+  </div>
+  <div class="card-info">
+    <div class="card-brand">{{ product.brand }}</div>
+    <div class="card-name">{{ product.name }}</div>
+    <div class="card-meta">
+      <span class="card-color">{{ product.color }}</span>
     </div>
-    <div class="kiranakart-product-image-container">
-        <img class="kiranakart-product-image" [src]="product.imageURL" alt="{{product.name}}">
+    <div class="card-rating">
+      <span class="rating-pill">{{ product.rating }} ★</span>
+      <span class="rating-count">({{ product.ratingCount | number }})</span>
     </div>
-    <div class="kiranakart-add-to-price">
-        {{product.price}} INR
+    <div class="card-pricing">
+      <span class="disc-price">₹{{ discountedPrice | number:'1.0-0' }}</span>
+      <span class="orig-price" *ngIf="product.discount > 0">₹{{ product.price | number:'1.0-0' }}</span>
     </div>
-    <div class="kiranakart-product-name">
-        {{product.name}}
-    </div>
-    <div class="kiranakart-product-color">
-        {{product.color}}
-    </div>
-    <div class="kiranakart-product-rating">
-        Rating: {{product.rating}} ★
-    </div>
-    <div class="kiranakart-product-discounted-price">
-        <p class="kiranakart-product-discounted-price">Discounted Price:
-            {{product.price - (product.price * product.discount / 100) | number:'1.2-2'}} INR
-        </p>
-    </div>
+    <div class="out-of-stock" *ngIf="!product.inStock">Out of Stock</div>
+    <button class="add-cart-btn" (click)="addToCart($event)" [disabled]="!product.inStock">
+      🛒 {{ product.inStock ? 'Add to Cart' : 'Unavailable' }}
+    </button>
+  </div>
+</div>

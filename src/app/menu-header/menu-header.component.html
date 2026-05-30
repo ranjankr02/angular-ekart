@@ -1,10 +1,9 @@
-<!-- <h1>Grocery & Kitchen</h1>
-<div class="nav-links">
-    <a href="#"><img src="assets/images/fruits&Veggie.png" alt="Fruits & Fresh Vegetables"> Fruits & Fresh
-        Vegetables</a>
-    <a href="#"><img src="assets/images/men-clothing.png" alt="Dairy, Bread & Eggs"> Dairy, Bread & Eggs</a>
-    <a href="#"><img src="assets/images/kids-clothing.png" alt="Atta, Rice Oil & Dals"> Atta, Rice Oil & Dals</a>
-    <a href="#"><img src="assets/images/footwear.png" alt="Meat, Fish & Eggs"> Meat, Fish & Eggs</a>
-    <a href="#"><img src="assets/images/footwear.png" alt="Masala & Dry Fruits"> Masala & Dry Fruits</a>
-    <a href="#"><img src="assets/images/footwear.png" alt="Breakfast & Sauces"> Breakfast & Sauces</a>
-</div> -->
+<div class="menu-header-bar">
+  <div class="menu-categories">
+    <a class="menu-item" *ngFor="let cat of categories"
+       [routerLink]="['/products/category', cat.name]">
+      <span class="menu-icon">{{ cat.icon }}</span>
+      <span class="menu-label">{{ cat.name }}</span>
+    </a>
+  </div>
+</div>
